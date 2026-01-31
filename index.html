@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Untuk Fiaa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#070707;
+  font-family: "Segoe UI", sans-serif;
+}
+#caption{
+  position:absolute;
+  bottom:40px;
+  width:100%;
+  text-align:center;
+  color:#f2f2f2;
+  font-size:16px;
+  letter-spacing:.4px;
+  opacity:0;
+  transition:opacity 1s;
+}
+#tap{
+  position:absolute;
+  top:50%;
+  width:100%;
+  text-align:center;
+  color:#ccc;
+  font-size:14px;
+  opacity:.8;
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.3}
+  50%{opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<div id="tap">sentuh klik</div>
+<div id="caption"></div>
+
+<audio id="bgm" src="music.mp3" loop></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+let started = false;
+let t = 0;
+
+
+const bgm = document.getElementById("bgm");
+const tap = document.getElementById("tap");
+const caption = document.getElementById("caption");
+
+window.addEventListener("click",()=>{
+  if(started) return;
+  started = true;
+  bgm.play();
+  tap.style.display="none";
+  caption.style.opacity=1;
+},{ once:true });
+
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x070707, 10, 90);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 200);
+camera.position.set(18, 10, 22);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+
+
+scene.add(new THREE.AmbientLight(0xffffff, .6));
+const sun = new THREE.DirectionalLight(0xfff1cc, 1.1);
+sun.position.set(20,30,10);
+scene.add(sun);
+
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(300,300),
+  new THREE.MeshStandardMaterial({ color:0x1b1b1b })
+);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+
+const stoneMat = new THREE.MeshStandardMaterial({
+  color:0x7a7a7a,
+  roughness:0.85
+});
+
+
+const temple = new THREE.Group();
+scene.add(temple);
+
+const blocks = [];
+function addBlock(w,h,d,x,y,z){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), stoneMat);
+  m.position.set(x, y+14, z); 
+  m.userData.ty = y;
+  temple.add(m);
+  blocks.push(m);
+}
+
+
+let y=0;
+[7,5,3.5].forEach(s=>{
+  for(let x=-s;x<=s;x++){
+    for(let z=-s;z<=s;z++){
+      addBlock(0.9,0.5,0.9,x,y,z);
+    }
+  }
+  y+=0.5;
+});
+
+
+for(let i=0;i<6;i++){
+  addBlock(3,0.6,3,0,y+i*0.6,0);
+}
+y+=3.6;
+
+
+let r=2.6;
+for(let i=0;i<4;i++){
+  addBlock(r,0.5,r,0,y+i*0.5,0);
+  r-=0.5;
+}
+addBlock(0.8,0.8,0.8,0,y+2.2,0);
+
+
+const lines=[
+  "Sesuai Permintaan Tuan Putri Fiaa",
+  "Aku Buatkan Sebuah Candi",
+  "Tidak semua yang indah harus tergesa.",
+  "Ada yang memang perlu dibangun secara perlahan.",
+  "Memulai dari awal lagi",
+  "Dari dasar yang saling menguatkan.",
+  "Naik setingkat demi setingkat.",
+  "Andai aku diizinkan membangun rasa...",
+  "Aku ingin caranya seperti ini."
+];
+let li=0;
+caption.innerText=lines[0];
+
+setInterval(()=>{
+  if(!started) return;
+  li++;
+  if(li<lines.length){
+    caption.style.opacity=0;
+    setTimeout(()=>{
+      caption.innerText=lines[li];
+      caption.style.opacity=1;
+    },900);
+  }
+},4800);
+
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(started){
+    t+=0.005;
+
+    camera.position.x = Math.sin(t)*20;
+    camera.position.z = Math.cos(t)*20;
+    camera.lookAt(0,4,0);
+
+    blocks.forEach((b,i)=>{
+      if(t*60 > i){
+        b.position.y += (b.userData.ty - b.position.y) * 0.08;
+      }
+    });
+  }
+
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
